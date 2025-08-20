@@ -11,6 +11,7 @@ import {
   BaseComputer,
   BaseMonitor
 } from '@/lib/types';
+import { SearchableSelect } from './SearchableSelect';
 
 // API 请求使用的类型
 type ApiEmployeeData = {
@@ -321,40 +322,32 @@ export function EmployeeModal({
                     )}
                     
                     {/* 添加电脑选择器 */}
-                    <select
-                      onChange={(e) => {
-                        if (e.target.value && editedEmployee) {
-                          const computer = availableComputers.find(c => c.id === e.target.value);
-                          if (computer) {
-                            const currentComputers = editedEmployee.computers || [];
-                            const isAlreadyAssigned = currentComputers.some(c => c.id === computer.id);
-                            if (!isAlreadyAssigned) {
-                              onEditedEmployeeChange({
-                                ...editedEmployee,
-                                computers: [...currentComputers, computer]
-                              });
-                            }
+                    <SearchableSelect
+                      placeholder="搜索电脑资产编号..."
+                      options={availableComputers.map(computer => ({
+                        id: computer.id,
+                        assetTag: computer.assetTag,
+                        manufacturer: computer.manufacturer || '',
+                        model: computer.model || '',
+                        status: computer.status,
+                        assigneeId: computer.assigneeId,
+                        originalData: computer
+                      }))}
+                      onSelect={(option) => {
+                        if (editedEmployee) {
+                          const currentComputers = editedEmployee.computers || [];
+                          const isAlreadyAssigned = currentComputers.some(c => c.id === option.id);
+                          if (!isAlreadyAssigned) {
+                            onEditedEmployeeChange({
+                              ...editedEmployee,
+                              computers: [...currentComputers, option.originalData]
+                            });
                           }
-                          e.target.value = ''; // 重置选择器
                         }
                       }}
-                      className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    >
-                      <option value="">选择要分配的电脑...</option>
-                      {availableComputers
-                        .filter(computer => {
-                          // 过滤掉已分配给当前员工的电脑，以及已分配给其他员工且不是库存状态的电脑
-                          const isAssignedToCurrent = editedEmployee?.computers?.some(c => c.id === computer.id);
-                          const isAvailable = computer.status === 'stock' || computer.assigneeId === editedEmployee?.id || !computer.assigneeId;
-                          return !isAssignedToCurrent && isAvailable;
-                        })
-                        .map(computer => (
-                          <option key={computer.id} value={computer.id}>
-                            {computer.assetTag} - {computer.manufacturer} {computer.model} 
-                            ({computer.status === 'stock' ? '库存' : computer.assigneeId ? '已分配' : '未分配'})
-                          </option>
-                        ))}
-                    </select>
+                      loading={loadingDevices}
+                      currentEmployeeId={editedEmployee?.id}
+                    />
                   </div>
                 )}
               </div>
@@ -399,41 +392,32 @@ export function EmployeeModal({
                     )}
                     
                     {/* 添加显示器选择器 */}
-                    <select
-                      onChange={(e) => {
-                        if (e.target.value && editedEmployee) {
-                          const monitor = availableMonitors.find(m => m.id === e.target.value);
-                          if (monitor) {
-                            const currentMonitors = editedEmployee.monitors || [];
-                            const isAlreadyAssigned = currentMonitors.some(m => m.id === monitor.id);
-                            if (!isAlreadyAssigned) {
-                              onEditedEmployeeChange({
-                                ...editedEmployee,
-                                monitors: [...currentMonitors, monitor]
-                              });
-                            }
+                    <SearchableSelect
+                      placeholder="搜索显示器资产编号..."
+                      options={availableMonitors.map(monitor => ({
+                        id: monitor.id,
+                        assetTag: monitor.assetTag,
+                        manufacturer: monitor.manufacturer || '',
+                        model: monitor.model || '',
+                        status: monitor.status,
+                        assigneeId: monitor.assigneeId,
+                        originalData: monitor
+                      }))}
+                      onSelect={(option) => {
+                        if (editedEmployee) {
+                          const currentMonitors = editedEmployee.monitors || [];
+                          const isAlreadyAssigned = currentMonitors.some(m => m.id === option.id);
+                          if (!isAlreadyAssigned) {
+                            onEditedEmployeeChange({
+                              ...editedEmployee,
+                              monitors: [...currentMonitors, option.originalData]
+                            });
                           }
-                          e.target.value = ''; // 重置选择器
                         }
                       }}
-                      className="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                    >
-                      <option value="">选择要分配的显示器...</option>
-                      {availableMonitors
-                        .filter(monitor => {
-                          // 过滤掉已分配给当前员工的显示器，以及已分配给其他员工且不是库存状态的显示器
-                          const isAssignedToCurrent = editedEmployee?.monitors?.some(m => m.id === monitor.id);
-                          const isAvailable = monitor.status === 'stock' || monitor.assigneeId === editedEmployee?.id || !monitor.assigneeId;
-                          return !isAssignedToCurrent && isAvailable;
-                        })
-                        .map(monitor => (
-                          <option key={monitor.id} value={monitor.id}>
-                            {monitor.assetTag} - {monitor.manufacturer} {monitor.model}
-                            {monitor.sizeInch && ` (${monitor.sizeInch}")`}
-                            ({monitor.status === 'stock' ? '库存' : monitor.assigneeId ? '已分配' : '未分配'})
-                          </option>
-                        ))}
-                    </select>
+                      loading={loadingDevices}
+                      currentEmployeeId={editedEmployee?.id}
+                    />
                   </div>
                 )}
               </div>
